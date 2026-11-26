@@ -1,0 +1,4 @@
+[workspace]
+members = ["engine", "playground"]
+[workspace.dependencies]
+engine = {path = "engine",version = "0.1.0"}

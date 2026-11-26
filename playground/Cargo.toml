@@ -1,0 +1,15 @@
+[package]
+name = "playground"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+engine = {workspace = true}
+winit = { version = "0.29", features = ["rwh_05"] }
+pixels = "0.13"
+dpi = "0.1.2"
+image = "0.25.10"
+rodio = "0.19"
+
+
+

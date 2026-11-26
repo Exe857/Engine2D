@@ -1,0 +1,62 @@
+pub mod chess_mods;
+use engine::{Engine, import_png};
+use image::RgbaImage;
+use pixels::{Pixels, SurfaceTexture};
+use std::time::Instant;
+use winit::event::{ElementState, InnerSizeWriter};
+use winit::keyboard::{KeyCode, PhysicalKey};
+use rodio::{Decoder, OutputStream, OutputStreamHandle};
+use winit::{
+    dpi::LogicalSize,
+    event::{Event, WindowEvent},
+    event_loop::{ControlFlow, EventLoop},
+    window::WindowBuilder,
+};
+use crate::chess_mods::create_board;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let event_loop = EventLoop::new()?;
+
+    let mut window = WindowBuilder::new()
+        .with_title("Engine 2D")
+        .with_inner_size(LogicalSize::new(1024, 1024))
+        .build(&event_loop)?;
+
+    let window_size = window.inner_size();
+    let surface_texture = SurfaceTexture::new(window_size.width, window_size.height, &window);
+    let (stream, stream_handle) = OutputStream::try_default().expect("Sound card not found");
+
+    let mut win = Engine {
+        pixels: Pixels::new(window_size.width, window_size.height, surface_texture)?,
+        window_height: window_size.height as i32,
+        window_width: window_size.width as i32,
+        _audio_stream: stream,
+        audio_handle:stream_handle,
+    };
+    win.play_sound("assets/samira_penta.mp3");
+
+    event_loop.run(move |event, elwt| {
+        elwt.set_control_flow(ControlFlow::Poll);
+        match event {
+            Event::WindowEvent { window_id, event } => match event {
+                WindowEvent::Resized(size) => {
+                    let _ = win.pixels.resize_surface(size.width, size.height);
+                }
+                WindowEvent::CloseRequested => elwt.exit(),
+
+                WindowEvent::RedrawRequested => {
+                    win.pixels.frame_mut().fill(0);
+                    create_board(&mut win);
+                    win.pixels.render().unwrap();
+                }
+
+                _ => {}
+            },
+            Event::AboutToWait => {
+                window.request_redraw();
+            }
+            _ => {}
+        }
+    })?;
+    Ok(())
+}
