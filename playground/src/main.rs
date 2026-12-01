@@ -1,23 +1,23 @@
 pub mod chess_mods;
+use crate::chess_mods::create_board;
 use engine::{Engine, import_png};
 use image::RgbaImage;
 use pixels::{Pixels, SurfaceTexture};
+use rodio::{Decoder, OutputStream, OutputStreamHandle};
 use std::time::Instant;
 use winit::event::{ElementState, InnerSizeWriter};
 use winit::keyboard::{KeyCode, PhysicalKey};
-use rodio::{Decoder, OutputStream, OutputStreamHandle};
 use winit::{
     dpi::LogicalSize,
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoop},
     window::WindowBuilder,
 };
-use crate::chess_mods::create_board;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let event_loop = EventLoop::new()?;
 
-    let mut window = WindowBuilder::new()
+    let window = WindowBuilder::new()
         .with_title("Engine 2D")
         .with_inner_size(LogicalSize::new(1024, 1024))
         .build(&event_loop)?;
@@ -31,10 +31,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         window_height: window_size.height as i32,
         window_width: window_size.width as i32,
         _audio_stream: stream,
-        audio_handle:stream_handle,
+        audio_handle: stream_handle,
     };
-    win.play_sound("assets/samira_penta.mp3");
-
+    // win.play_sound("assets/samira_penta.mp3");
+    let white_tile = import_png("assets/chess_white_tile.png");
+    let black_tile = import_png("assets/chess_black_tile.png");
     event_loop.run(move |event, elwt| {
         elwt.set_control_flow(ControlFlow::Poll);
         match event {
@@ -46,7 +47,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
                 WindowEvent::RedrawRequested => {
                     win.pixels.frame_mut().fill(0);
-                    create_board(&mut win);
+
+                    create_board(&mut win, white_tile.clone(), black_tile.clone());
                     win.pixels.render().unwrap();
                 }
 
