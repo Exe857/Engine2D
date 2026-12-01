@@ -11,27 +11,31 @@ pub struct Engine {
     pub _audio_stream: OutputStream,
     pub audio_handle: OutputStreamHandle,
 }
-// pub enum Filling {
-//     Filled,
-//     OnlyBorder{ border_width:u32 }
-// }
-
+pub enum Filling {
+    Filled,
+    OnlyBorder { border: u32 },
+}
 impl Engine {
     pub fn draw_sprite(&mut self, sprite: RgbaImage, dest_x: i32, dest_y: i32) {
         for col in 0..sprite.height() {
             for row in 0..sprite.width() {
-                let pixel_y = col as i32 + dest_y; //pixel y position
-                let pixel_x = row as i32 + dest_x; //pixel x position
+                let pixel_y = col as i32 + dest_y;
+                let pixel_x = row as i32 + dest_x;
                 if pixel_y >= 0
                     && pixel_y < self.window_height
                     && pixel_x >= 0
                     && pixel_x < self.window_width
                 {
-                    let sprite_id = ((col * sprite.width() + row) * 4) as usize; //first sprite id (color)
-
+                    let sprite_id = ((col * sprite.width() + row) * 4) as usize;
                     let alpha = sprite.as_raw()[sprite_id + 3];
                     if alpha > 3 {
-                        self.create_pixel(pixel_x as u32,pixel_y as u32,sprite.as_raw()[sprite_id ..sprite_id + 4].try_into().unwrap())
+                        self.create_pixel(
+                            pixel_x as u32,
+                            pixel_y as u32,
+                            sprite.as_raw()[sprite_id..sprite_id + 4]
+                                .try_into()
+                                .unwrap(),
+                        )
                     }
                 }
             }
@@ -65,36 +69,35 @@ impl Engine {
             eprintln!("Nie znaleziono pliku: {}", path);
         }
     }
-    pub fn create_pixel(&mut self, pixel_x: u32, pixel_y: u32,color:[u8; 4]) {
-        let screen_id = ((pixel_y * self.window_width as u32 + pixel_x) * 4) as usize;
-        self.pixels.frame_mut()[screen_id..screen_id + 4].copy_from_slice(&color);
+    pub fn create_pixel(&mut self, pixel_x: u32, pixel_y: u32, color: [u8; 4]) {
+        if pixel_x < self.window_width as u32 && pixel_y < self.window_height as u32
+        {
+            let screen_id = ((pixel_y * self.window_width as u32 + pixel_x) * 4) as usize;
+            self.pixels.frame_mut()[screen_id..screen_id + 4].copy_from_slice(&color);
+        }
     }
     pub fn create_rect(
         &mut self,
-        start: [i32; 2],
-        length: i32,
-        height: i32,
+        start: [u32; 2],
+        length: u32,
+        height: u32,
         color: [u8; 4],
-        only_border: bool,
-        border_width: i32,
+        filling: Filling,
     ) {
         for col in 0..height {
             for row in 0..length {
-                if col <= border_width
-                    || col >= height - border_width
-                    || !only_border
-                    || row <= border_width
-                    || row >= length - border_width
-                {
-                    let pixel_x = start[0] + row;
-                    let pixel_y = start[1] + col;
-                    if pixel_x >= 0
-                        && pixel_x < self.window_width
-                        && pixel_y >= 0
-                        && pixel_y < self.window_height
+                let pixel_x = start[0] + row;
+                let pixel_y = start[1] + col;
+                if let Filling::OnlyBorder { border } = filling {
+                    if col <= border
+                        || col >= height - border
+                        || row <= border
+                        || row >= length - border
                     {
-                        self.create_pixel(pixel_x as u32,pixel_y as u32,color)
+                            self.create_pixel(pixel_x, pixel_y, color)
                     }
+                }else{
+                    self.create_pixel(pixel_x,pixel_y,color)
                 }
             }
         }

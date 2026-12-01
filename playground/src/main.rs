@@ -2,6 +2,7 @@ pub mod chess_mods;
 use crate::chess_mods::create_board;
 use engine::{Engine, import_png};
 use image::RgbaImage;
+use image::imageops::{FilterType, resize};
 use pixels::{Pixels, SurfaceTexture};
 use rodio::{Decoder, OutputStream, OutputStreamHandle};
 use std::time::Instant;
@@ -19,7 +20,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let window = WindowBuilder::new()
         .with_title("Engine 2D")
-        .with_inner_size(LogicalSize::new(1024, 1024))
+        .with_inner_size(LogicalSize::new(572, 572))
         .build(&event_loop)?;
 
     let window_size = window.inner_size();
@@ -34,8 +35,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         audio_handle: stream_handle,
     };
     // win.play_sound("assets/samira_penta.mp3");
-    let white_tile = import_png("assets/chess_white_tile.png");
-    let black_tile = import_png("assets/chess_black_tile.png");
+    let white_tile = resize(
+        &import_png("assets/chess_white_tile.png"),
+        64,
+        64,
+        FilterType::Nearest,
+    );
+    let black_tile = resize(
+        &import_png("assets/chess_black_tile.png"),
+        64,
+        64,
+        FilterType::Nearest,
+    );
     event_loop.run(move |event, elwt| {
         elwt.set_control_flow(ControlFlow::Poll);
         match event {

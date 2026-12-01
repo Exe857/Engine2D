@@ -1,3 +1,4 @@
+use engine::Filling::OnlyBorder;
 use engine::{Engine, import_png};
 use image::RgbaImage;
 
@@ -21,6 +22,12 @@ pub fn create_board(win: &mut Engine, white_tile: RgbaImage, black_tile: RgbaIma
             sprite_vec.push(chess_tile.clone())
         }
     }
-    win.create_tilemap(sprite_vec, 0, 0, 8, 128);
-    win.create_rect([0, 0], 1024, 1024, [84, 78, 51, 250], true, 30)
+    win.create_tilemap(sprite_vec, 30, 30, 8, 64);
+    win.create_rect(
+        [0, 0],
+        572,
+        572,
+        [84, 78, 51, 250],
+        OnlyBorder { border: 30 },
+    )
 }
