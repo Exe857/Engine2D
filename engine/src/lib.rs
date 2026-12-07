@@ -70,8 +70,7 @@ impl Engine {
         }
     }
     pub fn create_pixel(&mut self, pixel_x: u32, pixel_y: u32, color: [u8; 4]) {
-        if pixel_x < self.window_width as u32 && pixel_y < self.window_height as u32
-        {
+        if pixel_x < self.window_width as u32 && pixel_y < self.window_height as u32 {
             let screen_id = ((pixel_y * self.window_width as u32 + pixel_x) * 4) as usize;
             self.pixels.frame_mut()[screen_id..screen_id + 4].copy_from_slice(&color);
         }
@@ -94,10 +93,10 @@ impl Engine {
                         || row <= border
                         || row >= length - border
                     {
-                            self.create_pixel(pixel_x, pixel_y, color)
+                        self.create_pixel(pixel_x, pixel_y, color)
                     }
-                }else{
-                    self.create_pixel(pixel_x,pixel_y,color)
+                } else {
+                    self.create_pixel(pixel_x, pixel_y, color)
                 }
             }
         }

@@ -6,7 +6,7 @@ use image::imageops::{FilterType, resize};
 use pixels::{Pixels, SurfaceTexture};
 use rodio::{Decoder, OutputStream, OutputStreamHandle};
 use std::time::Instant;
-use winit::event::{ElementState, InnerSizeWriter};
+use winit::event::{ElementState, InnerSizeWriter, MouseButton};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::{
     dpi::LogicalSize,
@@ -35,18 +35,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         audio_handle: stream_handle,
     };
     // win.play_sound("assets/samira_penta.mp3");
-    let white_tile = resize(
-        &import_png("assets/chess_white_tile.png"),
-        64,
-        64,
-        FilterType::Nearest,
-    );
-    let black_tile = resize(
-        &import_png("assets/chess_black_tile.png"),
-        64,
-        64,
-        FilterType::Nearest,
-    );
+    let white_tile = &import_png("assets/white.png");
+    let black_tile = &import_png("assets/black.png");
+    let mut cursor_pos: (f32, f32) = (0.0, 0.0);
+
     event_loop.run(move |event, elwt| {
         elwt.set_control_flow(ControlFlow::Poll);
         match event {
@@ -55,7 +47,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let _ = win.pixels.resize_surface(size.width, size.height);
                 }
                 WindowEvent::CloseRequested => elwt.exit(),
-
+                WindowEvent::CursorMoved { position, .. } => {
+                    cursor_pos = (position.x as f32, position.y as f32);
+                }
+                WindowEvent::MouseInput {
+                    state: ElementState::Pressed,
+                    button: MouseButton::Left,
+                    ..
+                } => {
+                    if let Ok((px, py)) = win.pixels.window_pos_to_pixel(cursor_pos) {
+                        println!("px: {}, py: {}", px, py);
+                    }
+                }
                 WindowEvent::RedrawRequested => {
                     win.pixels.frame_mut().fill(0);
 
