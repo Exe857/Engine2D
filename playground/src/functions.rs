@@ -92,6 +92,3 @@ pub fn is_attacked_in_direction(
     }
     false
 }
-pub fn convert_pixels_to_usize_chess(con: [usize; 2]) -> [usize; 2] {
-    [(con[0] - 30) / 64, (con[1] - 30) / 64]
-}

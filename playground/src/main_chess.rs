@@ -2,7 +2,7 @@ use crate::chess_rules::{
     has_any_legal_moves, is_king_in_check, is_legal, is_pseudo_legal_move, promotion,
     update_castling_rights,
 };
-use crate::functions::{color_for_turn, convert_pixels_to_usize_chess};
+use crate::functions::color_for_turn;
 use crate::piece::{Figure, Type};
 
 pub fn simulate_move(
@@ -13,8 +13,6 @@ pub fn simulate_move(
     piece: [usize; 2],
     end: [usize; 2],
 ) {
-    let piece = convert_pixels_to_usize_chess(piece);
-    let end = convert_pixels_to_usize_chess(end);
     let figure = board[piece[1]][piece[0]];
     if let Some(figure) = figure {
         if figure.color == color_for_turn(*turn) {
@@ -49,7 +47,7 @@ pub fn simulate_move(
                     *board = board_save;
                     println!("Illegal move");
                 } else {
-                    *turn +=1;
+                    *turn += 1;
                     promotion(&mut board, *turn);
                     update_castling_rights(&mut castle, figure, position, direction);
                     *en_passant =
