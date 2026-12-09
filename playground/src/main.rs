@@ -162,6 +162,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                     let second = pix_to_chess_pos(second);
                                     println!("{:?}{:?}", first, second);
                                     simulate_move(
+                                        &mut win,
                                         &mut board,
                                         &mut turn,
                                         &mut castle,
@@ -179,7 +180,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 WindowEvent::RedrawRequested => {
                     win.pixels.frame_mut().fill(0);
                     create_sprite_board(&mut win, white_tile.clone(), black_tile.clone());
-                    place_piece_sprite(&mut win, board.clone(), &sprites);
+                    place_piece_sprite(&mut win, board.clone(), &sprites,first_click,turn);
                     win.pixels.render().unwrap();
                 }
 

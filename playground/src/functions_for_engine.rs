@@ -1,7 +1,7 @@
 use engine::Filling::OnlyBorder;
 use engine::{Engine, import_png};
 use image::RgbaImage;
-
+use crate::functions::color_for_turn;
 use crate::piece::{Color, Figure, Type};
 
 pub type Board = [[Option<Figure>; 8]; 8];
@@ -76,7 +76,7 @@ pub fn check_if_within_board(piece: [usize; 2], end: [usize; 2]) -> bool {
 pub fn pix_to_chess_pos(click_pos: [usize; 2]) -> [usize; 2] {
     [(click_pos[0] - 30) / 64, (click_pos[1] - 94) / 64]
 }
-pub fn place_piece_sprite(win: &mut Engine, board: Board, sprites: &[RgbaImage; 12]) {
+pub fn place_piece_sprite(win: &mut Engine, board: Board, sprites: &[RgbaImage; 12],first_click: Option<[usize; 2]>,turn:i32) {
     for col in 0..8 {
         for row in 0..8 {
             if let Some(piece) = board[col][row] {
@@ -89,12 +89,20 @@ pub fn place_piece_sprite(win: &mut Engine, board: Board, sprites: &[RgbaImage; 
                     Type::Pawn => 1,
                     Type::King => 0,
                 };
+                let check = check_first_click(first_click);
+                let plus = if check[0]==row && check[1]==col && color_for_turn(turn)==piece.color { 20 } else { 0 };
                 win.draw_sprite(
                     sprites[6 * color - ty - 1].clone(),
                     row as i32 * 64 + 30,
-                    col as i32 * 64 + 30,
-                )
+                    col as i32 * 64 + 30 - plus,
+                );
+
             }
         }
     }
+}
+fn check_first_click(first_click: Option<[usize; 2]>) -> [usize; 2] {
+    if let Some(first_click) = first_click {
+        pix_to_chess_pos(first_click)
+    }else { [8,8] }
 }

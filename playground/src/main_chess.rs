@@ -4,8 +4,10 @@ use crate::chess_rules::{
 };
 use crate::functions::color_for_turn;
 use crate::piece::{Figure, Type};
+use engine::{Engine, import_png};
 
 pub fn simulate_move(
+    win: &mut Engine,
     mut board: &mut [[Option<Figure>; 8]; 8],
     turn: &mut i32,
     mut castle: &mut [bool; 4],
@@ -48,6 +50,7 @@ pub fn simulate_move(
                     println!("Illegal move");
                 } else {
                     *turn += 1;
+                    win.play_sound("assets/move-self.mp3");
                     promotion(&mut board, *turn);
                     update_castling_rights(&mut castle, figure, position, direction);
                     *en_passant =
